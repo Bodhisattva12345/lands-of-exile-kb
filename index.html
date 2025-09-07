@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="ru" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>База знаний - Земли Изгнаний</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --background-color: #f4f1ea;
+            --text-color: #4d4033;
+            --primary-color: #8a5a2b;
+            --card-bg: #fdfbf7;
+            --border-color: #e0d8cd;
+            --sidebar-bg: #e9e4d9;
+        }
+        html {
+            scroll-padding-top: 2rem;
+        }
+        body {
+            font-family: 'Lora', serif;
+            background-color: var(--background-color);
+            color: var(--text-color);
+            font-size: 16px;
+        }
+        h1, h3, h4, h5, .title-script {
+            font-family: 'Playfair Display', serif;
+            font-weight: 700;
+            letter-spacing: 1px;
+            color: var(--primary-color);
+        }
+        h2 {
+            font-family: 'Playfair Display', serif;
+            font-weight: 700;
+            letter-spacing: 1px;
+            color: var(--text-color);
+        }
+        .content-card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            line-height: 1.8;
+        }
+        .nav-link {
+            transition: all 0.3s ease;
+            border-left: 4px solid transparent;
+            cursor: pointer;
+        }
+        .nav-link:hover, .nav-link.active {
+            background-color: rgba(138, 90, 43, 0.07);
+            border-left-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+        .sub-nav-link {
+            transition: all 0.3s ease;
+            border-left: 2px solid #ccc;
+            color: #7d6e60;
+        }
+        .sub-nav-link.active, .sub-nav-link:hover {
+            border-left-color: var(--primary-color);
+            color: var(--primary-color);
+            transform: translateX(4px);
+        }
+        .hidden { display: none; }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #e0d8cd; }
+        ::-webkit-scrollbar-thumb { background: #b0a190; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #8a5a2b; }
+        
+        #menu-button { display: none; }
+
+        @media (max-width: 1023px) {
+            #menu-button { display: block; }
+            #sidebar {
+                position: fixed;
+                top: 0;
+                left: 0;
+                transform: translateX(-100%);
+                transition: transform 0.3s ease-in-out;
+                z-index: 50;
+                height: 100vh;
+                overflow-y: auto;
+            }
+            #sidebar.open { transform: translateX(0); }
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <button id="menu-button" class="fixed top-4 left-4 z-50 p-2 rounded-md lg:hidden" style="background-color: var(--primary-color); color: white;">
+        <i data-lucide="menu"></i>
+    </button>
+
+    <div class="flex min-h-screen">
+
+        <aside id="sidebar" class="w-80 flex-shrink-0 bg-opacity-70 p-6 h-screen sticky top-0 border-r" style="background-color: var(--sidebar-bg); border-color: var(--border-color);">
+            <img src="https://lh3.googleusercontent.com/d/1rYEXzjj4P1Y_7VfjvNEENPxNKFpfK9fL" alt="Lands of Exile Logo" class="w-auto h-56 mx-auto mb-10" onerror="this.onerror=null;this.src='https://placehold.co/224x224/f4f1ea/8a5a2b?text=Logo';">
+            
+            <div class="relative mb-6">
+                <input type="text" id="searchInput" placeholder="Поиск..." class="w-full p-3 pl-10 rounded-lg border-2 focus:border-primary-color focus:ring-1 focus:ring-primary-color transition" style="border-color: var(--border-color); background-color: var(--card-bg);">
+                <i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
+            </div>
+
+            <nav id="nav-menu">
+                <ul class="space-y-3">
+                    <li><a data-chapter="chapter-hero-guide" class="nav-link flex items-center gap-3 p-3 rounded-r-lg text-lg"><i data-lucide="book-user"></i><span>Руководство по реестру колониста</span></a></li>
+                    <li><a data-chapter="chapter-hero-leveling" class="nav-link flex items-center gap-3 p-3 rounded-r-lg text-lg"><i data-lucide="trending-up"></i><span>Путь обучения колониста</span></a></li>
+                    <li><a data-chapter="chapter-combat-guide" class="nav-link flex items-center gap-3 p-3 rounded-r-lg text-lg"><i data-lucide="swords"></i><span>Пошаговое руководство боя</span></a></li>
+                    <li><a data-chapter="chapter-bestiary" class="nav-link flex items-center gap-3 p-3 rounded-r-lg text-lg"><i data-lucide="footprints"></i><span>Повадки и умения обитателей</span></a></li>
+                </ul>
+            </nav>
+            
+        </aside>
+
+        <main class="flex-1 p-4 sm:p-6 md:p-10 h-screen overflow-y-auto min-w-0">
+            
+            <div id="no-results" class="hidden text-center py-10">
+                <h3 class="text-2xl mb-2">Ничего не найдено</h3>
+                <p class="text-gray-500">Попробуйте изменить ваш поисковый запрос.</p>
+            </div>
+
+             <!-- Chapter 1: Hero Guide -->
+            <div id="chapter-hero-guide" class="chapter-content space-y-12">
+                <h2 class="text-4xl border-b-2 pb-3" style="border-color: var(--primary-color);">Руководство по реестру колониста</h2>
+                <section id="info" class="scroll-mt-8"><h3 class="text-2xl mb-6">⚔️ Общая информация</h3><div class="space-y-6">
+                    <div class="content-card p-6 rounded-lg"><h4 class="text-xl mb-2">Имя персонажа</h4><p>Как тебя знают на просторах мира — имя, кличка или прозвище, которым ты снискал славу.</p></div>
+                    <div class="content-card p-6 rounded-lg"><h4 class="text-xl mb-2">Лагерь</h4><p>Твоя верность одной из фракций.</p></div>
+                    <div class="content-card p-6 rounded-lg"><h4 class="text-xl mb-2">Класс</h4><p>Важный элемент геймплея; определяет ваше дальнейшее развитие!</p></div>
+                    <div class="content-card p-6 rounded-lg"><h4 class="text-xl mb-2">Подкласс</h4><p>Твоя специализация внутри пути — пример: варвар, охотник за головами, маг огня.</p></div>
+                    <div class="content-card p-6 rounded-lg"><h4 class="text-xl mb-2">Пол</h4><p>Важен для мира смертных, не для богов.</p></div>
+                    <div class="content-card p-6 rounded-lg"><h4 class="text-xl mb-2">Уровень</h4><p>Ступень могущества. Каждый уровень — шаг к освобождению или погибели.</p></div>
+                    <div class="content-card p-6 rounded-lg"><h4 class="text-xl mb-2">Опыт и очки обучения</h4><p><b>Опыт</b> - Это поле показывает, сколько опыта у вашего персонажа уже есть и сколько нужно, чтобы достичь следующего уровня.<br><b>Очки обучения</b> — это накопленный опыт за повышения уровня, который можно потратить на улучшение характеристик и навыков.</p></div>
+                </div></section>
+                <section id="defense" class="scroll-mt-8"><h3 class="text-2xl mb-6">🛡️ Защита</h3><div class="content-card p-6 rounded-lg">
+                    <p class="mb-4">Каждый +1 к защите снижает получаемый урон соответствующего типа на 1.</p>
+                    <ul class="list-disc list-inside space-y-2 pl-2">
+                        <li><b>Защита от оружия:</b> Парирование и блокировка ударов клинков, топоров.</li>
+                        <li><b>Защита от стрел:</b> Уклонения, особая броня против стрел и метательного оружия.</li>
+                        <li><b>Защита от магии:</b> Стойкость перед силами Инноса, Белиара и Аданоса.</li>
+                    </ul>
+                    <p class="mt-4 p-4 rounded-md border-l-4" style="background-color: rgba(138, 90, 43, 0.05); border-color: var(--primary-color);"><b>Пример:</b> если враг наносит 6 урона (с учётом модификатора), а ваша защита от оружия = 2, вы получите 4 урона.</p>
+                </div></section>
+                <section id="life" class="scroll-mt-8"><h3 class="text-2xl mb-6">❤️ Строка жизни</h3><div class="space-y-6">
+                    <div class="content-card p-6 rounded-lg"><h4 class="text-xl mb-2">Здоровье</h4><ul class="list-disc list-inside space-y-1 pl-2"><li><b>Текущее:</b> базовые очки, уменьшаются при уроне. При 0 — смерть.</li><li><b>Бонусы:</b> временные очки от заклинаний, предметов, аур.</li><li><b>Максимум:</b> базовые + модификатор выносливости.</li></ul></div>
+                    <div class="content-card p-6 rounded-lg"><h4 class="text-xl mb-2">Пакт с Белиаром</h4><p>Сделка с тёмным богом, заключённая в момент смерти — последняя надежда на жизнь. Если игрок погибает, он может обратиться к Белиару и заключить с ним особый договор.<br><b>Успех:</b> При выполнении условия игрок возвращается к жизни и снимает долг перед Белиаром, но получает мистическую Отметку — знак, который может приносить нейтральные эффекты и влиять на судьбу.<br><b>Неудача:</b> При провале условия связь с миром слабеет, игрок получает сильный отрицательный эффект — ослабление души, проклятия и отчуждение. После трёх неудач дух окончательно покидает тело, и игрок навсегда утрачивает своё существование.</p></div>
+                </div></section>
+                <section id="combat-mechanics-short" class="scroll-mt-8"><h3 class="text-2xl mb-6">🏃 Механика боя</h3><div class="space-y-6">
+                    <div class="content-card p-6 rounded-lg"><h4 class="text-xl mb-2">Инициатива</h4><p>Инициатива определяет, кто первым начнёт бой. Инициатива = Модификатор Ловкости + Модификатор Харизмы + бонус Лидерства. <i>Ловкость показывает быстроту, Харизма — уверенность, а Лидерство — умение управлять ситуацией.</i></p></div>
+                    <div class="content-card p-6 rounded-lg"><h4 class="text-xl mb-2">Скорость</h4><p>Показывает, сколько клеток (5 футов = 1 клетка) персонаж может пройти за один ход в бою.</p></div>
+                    <div class="content-card p-6 rounded-lg"><h4 class="text-xl mb-2">Круг магии</h4><p>Уровень знаний мага открывает доступ к более мощным рунам — источникам силы после катаклизмов, уничтоживших традиционную магию. Каждый подкласс постигает новые круги магии своим уникальным путём.</p></div>
+                </div></section>
+                <section id="weapons-spells" class="scroll-mt-8"><h3 class="text-2xl mb-6">🏹 Оружие и заговоры</h3><div class="space-y-6">
+                    <div class="content-card p-6 rounded-lg"><h4 class="text-xl mb-2">Название</h4><p>Имя клинка или заговора.</p></div>
+                    <div class="content-card p-6 rounded-lg"><h4 class="text-xl mb-2">Урон</h4><p>Например: <b>1d4</b>, <b>1d9</b>.</p></div>
+                    <div class="content-card p-6 rounded-lg"><h4 class="text-xl mb-2">Тип</h4><p>Руна, топор, крик, аура и другие варианты.</p></div>
+                    <div class="content-card p-6 rounded-lg"><h4 class="text-xl mb-2">Заметки</h4><p>Особенности артефакта или дополнительные сведения.</p></div>
+                </div></section>
+                <section id="stats-skills" class="scroll-mt-8"><h3 class="text-2xl mb-6">🧠 Характеристики и навыки</h3><div class="space-y-6">
+                    <div class="content-card p-6 rounded-lg"><h4 class="text-2xl mb-2">Сила</h4><p class="mb-2">Определяет физическую мощь персонажа — влияет на урон в ближнем бою и способность поднимать тяжести.</p><ul class="list-disc list-inside pl-2"><li><b>Атлетика</b> — это навык, основанный на силе, отражающий способность персонажа совершать физические действия, требующие мышечной силы и координации. Не просто упражнения, а мастерство сложных манёвров в любых ситуациях.</li></ul></div>
+                    <div class="content-card p-6 rounded-lg"><h4 class="text-2xl mb-2">Ловкость</h4><p class="mb-2">Проворность, точность движений и контроль тела. Влияет на действия, где важна скорость и точность.</p><ul class="list-disc list-inside space-y-1 pl-2"><li><b>Акробатика</b> — мастерство трюков, уклонений от ударов и преодоления обрывистых троп.</li><li><b>Ловкость рук</b> — искусство краж, взлома замков и обезвреживания ловушек.</li><li><b>Скрытность</b> — умение тихо красться, прятаться в тенях и подслушивать тайны.</li></ul></div>
+                    <div class="content-card p-6 rounded-lg"><h4 class="text-xl mb-2">Выносливость</h4><p>Определяет жизненную силу персонажа и влияет на количество очков жизни (здоровье). Также отвечает за устойчивость к болезням, ядам и усталости.</p></div>
+                    <div class="content-card p-6 rounded-lg"><h4 class="text-2xl mb-2">Интеллект</h4><p class="mb-2">Определяет умственные способности персонажа — логическое мышление, память и способность учиться.</p><ul class="list-disc list-inside space-y-1 pl-2"><li><b>Анализ</b> — умение разгадывать следы орков, читать магические письмена и раскрывать тайны заброшенных руин.</li><li><b>История</b> — знание легенд о Спящем и божествах, а также о древних руинах, раскрывает тайны мира после катаклизма.</li><li><b>Магия</b> — позволяет персонажу разгадывать и постигать тайны заклинаний, вырезанных в рунах, и раскрывать магию древних артефактов.</li><li><b>Чутьё</b> — инстинкты, ведущие через мрачные леса, и шестое чувство, предостерегающее от засад.</li><li><b>Духовное сосредоточение</b> — это способность ощущать и понимать невидимые силы мира: древние энергии, магические ауры, шепот духов, знаки богов. Навык позволяет взаимодействовать с мистическими объектами, проходить ритуалы и улавливать тонкие сигналы, недоступные обычному восприятию.</li></ul></div>
+                    <div class="content-card p-6 rounded-lg"><h4 class="text-2xl mb-2">Ремесло</h4><p class="mb-2">Знания и умения, позволяющие создавать, перерабатывать и усиливать предметы, рюкзаки.</p><ul class="list-disc list-inside space-y-1 pl-2"><li><b>Обработка болотника</b> — искусство создания сигар, экстрактов и стимуляторов из болотника для ритуалов Братства... или для личного пробуждения спящего.</li><li><b>Алхимия</b> — мастерство варки зелий, эссенций и ядов для врагов.</li><li><b>Навыки охотника</b> — умение разделывать туши зверей, готовить пищу и устанавливать ловушки.</li><li><b>Кузнечное дело</b> — навык изготовления и улучшения оружия, доспехов и прочего инвентаря.</li><li><b>Создание рун и свитков</b> — искусство заключения утраченной магии в материальные формы.</li></ul></div>
+                    <div class="content-card p-6 rounded-lg"><h4 class="text-2xl mb-2">Харизма</h4><p class="mb-2">Влияние, уверенность и сила личности. Помогает добиваться своего словами, внушением и присутствием.</p><ul class="list-disc list-inside space-y-1 pl-2"><li><b>Торговля</b> — умение вести выгодные сделки с купцами и торговаться за редкие товары.</li><li><b>Манипуляции</b> — мастерство обмана, скрытия намерений и хитрых уловок в тенях колонии.</li><li><b>Лидерство</b> — способность управлять отрядами, отдавать приказы и поддерживать дисциплину среди хаоса.</li><li><b>Красноречие</b> — искусство убедительных речей, дипломатии и влияния на толпу в тёмных уголках мира.</li></ul></div>
+                </div></section>
+                <section id="saves-conditions" class="scroll-mt-8"><h3 class="text-2xl mb-6">🎲 Спасбросок, Истощение и Благословление</h3><div class="space-y-6">
+                    <div class="content-card p-6 rounded-lg"><h4 class="text-xl mb-2">Спасбросок</h4><p>Проверка на <b>d20</b>, позволяющая устоять перед опасностью: от яда до магии. Бросается по характеристике, выбранной Мастером в зависимости от ситуации.</p></div>
+                    <div class="content-card p-6 rounded-lg">
+                        <h4 class="text-xl mb-2">Благословление богов</h4>
+                        <p class="mb-2">Иногда кажется, будто чья-то высшая воля направляет твой путь. Может быть, это Иннос, Белиар или кто-то древнее — но ты чувствуешь, как невидимая сила на миг встаёт за твоей спиной. Это не постоянная помощь, а вспышка — краткое вмешательство свыше. Его эффект определяет мастер, в зависимости от ситуации, характера персонажа, которым он склоняется, и атмосферы момента.</p>
+                        <h5 class="text-lg mt-2 mb-1">Механика:</h5>
+                        <p>Персонаж может получить Благословение богов за: верный поступок (по духу своего бога), вдохновляющее/жертвенное действие по решению мастера.</p>
+                    </div>
+                    <div class="content-card p-6 rounded-lg"><h4 class="text-2xl mb-2">Истощение</h4>
+                        <p class="mb-4">Тяжёлое бремя, что медленно пожирает твою силу и дух. В Землях Изгнания оно — не просто усталость, а клеймо выживания в беспощадных условиях: долгие переходы без отдыха, жажда, голод, болезни, яд и магические недуги. Чем сильнее оно сковывает тело, тем ближе ты к краю.</p>
+                        <h5 class="text-lg mt-4 mb-2">Механика:</h5>
+                        <p class="mb-4">Истощение ослабляет твои способности, постепенно подтачивая силу и волю. С каждым уровнем этого проклятия проявляются суровые последствия: ниже приведён список возможных штрафов, но по усмотрению мастера они могут быть заменены другими, более изощрёнными испытаниями.</p>
+                        <ul class="space-y-2 mb-4 pl-2">
+                            <li><b>Уровень 1:</b> Твоя ловкость и сила померкли — помеха на проверки характеристик.</li>
+                            <li><b>Уровень 2:</b> Твой шаг становится вдвое тяжелее — скорость передвижения уменьшается вдвое.</li>
+                            <li><b>Уровень 3:</b> Броски атаки и спасброски идут хуже — помеха на них.</li>
+                            <li><b>Уровень 4:</b> Твоя жизненная сила уменьшается — максимальное здоровье уменьшается вдвое.</li>
+                            <li><b>Уровень 5:</b> Ты едва двигаешься — скорость передвижения падает до нуля.</li>
+                            <li><b>Уровень 6:</b> Тело и дух сдаются — наступает смерть.</li>
+                        </ul>
+                        <p class="p-4 rounded-md border-l-4" style="background-color: rgba(138, 90, 43, 0.05); border-color: var(--primary-color);"><b>Причины:</b> Долгие странствия без сна и пищи, отравлений, болезней и злых чар.<br><b>Снятие:</b> Долгий отдых снимает истощение. Магия высших гуру — способна снять уровень истощения, но за это требуют высокую цену. А хороший стейк из ползуна и бутылка шнапса — самый простой выход, если только прикончить ползуна и обобрать стражника!</p>
+                    </div>
+                </div></section>
+                <section id="mastery" class="scroll-mt-8"><h3 class="text-2xl mb-6">🎒 Владение и способности</h3><div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div class="content-card p-6 rounded-lg"><h4 class="text-xl mb-2">Оружие</h4><ul class="list-disc list-inside pl-2 space-y-1"><li><b>Простое</b> — надёжная, но нехитрая сталь, готовая служить любому, кто возьмёт её в руки ради защиты или мести.</li><li><b>Воинское</b> — изысканная сталь, выкованная не из простого железа, а для мастеров боя.</li><li><b>Дальний бой</b> - мастерство лука, арбалета или метательного клинка служит любому, кто стремится к победе через меткость и хладнокровие.</li><li><b>Посохи</b> — Крепкое дерево, пропитанное магией, служит тем, кто направляет его мощь.</li></ul></div>
+                    <div class="content-card p-6 rounded-lg"><h4 class="text-xl mb-2">Доспехи</h4><ul class="list-disc list-inside pl-2 space-y-1"><li><b>Лёгкие</b> — простая и лёгкая ткань, почти не защищающая от стали, но сохраняющая свободу движений. Она в основном создана для тех, кто полагается на чары.</li><li><b>Средние</b> — гибкая кожа, укреплённая для боя, сохраняющая ловкость. Подходит тем, кто выбирает скрытность, и тем, кто предпочитает открытую схватку.</li><li><b>Тяжёлые</b> — массивная броня, требующая силы и мастерства. Она почти непробиваема, но её вес лишает шанса укрыться в тенях.</li></ul></div>
+                    <div class="content-card p-6 rounded-lg"><h4 class="text-xl mb-2">Щит</h4><p>Крепкий барьер из стали или дерева, отражающий клинки и магические чары. Он служит тем, кто стоит в гуще боя, готовый выдержать бурю ударов.</p></div>
+                </div>
+                <div class="content-card p-6 mt-6 rounded-lg"><p>Навык владения оружием и доспехами определяется классом и подклассом персонажа или, в редких случаях, особыми тренировками.</p></div>
+                </section>
+            </div>
+            
+            <!-- Chapter 2: Hero Leveling -->
+            <div id="chapter-hero-leveling" class="chapter-content hidden space-y-12">
+                 <h2 class="text-4xl border-b-2 pb-3" style="border-color: var(--primary-color);">Путь обучения колониста</h2>
+                 <section id="xp-gain" class="scroll-mt-8"><h3 class="text-2xl mb-6">👑 Получение опыта</h3><div class="content-card p-6 rounded-lg">
+                    <p class="mb-4">Опыт начисляется группе за победу над монстром, завися от его силы. Потом делится поровну между игроками:</p>
+                    <ul class="list-disc list-inside pl-2 space-y-2">
+                        <li><b>Группа:</b> 700 за тролля.</li>
+                        <li><b>Игрок:</b> 700 ÷ 4 = 175 очков для 4 игроков.</li>
+                        <li><b>Пример:</b> 2 гоблина = 50 очков, 4 игрока = 12.5 (округляется по выбору ведущего).</li>
+                    </ul>
+                    <h5 class="text-lg mt-4 mb-2">Исключения:</h5>
+                    <ul class="list-disc list-inside pl-2 space-y-1">
+                        <li>Ведущий может скорректировать награду (за сложность или роль).</li>
+                        <li>Некоторые игры дают уровни по сюжету, без деления очков.</li>
+                    </ul>
+                 </div></section>
+                 <section id="start-stats" class="scroll-mt-8"><h3 class="text-2xl mb-6">📊 Начальные характеристики</h3><div class="content-card p-6 rounded-lg"><ul class="list-disc list-inside space-y-2 pl-2"><li>Все характеристики начинаются с 8.</li><li>Игрок распределяет 27 очков по своему усмотрению.</li><li>Максимум одной характеристики при создании — 15.</li></ul></div></section>
+                 <section id="level-up" class="scroll-mt-8"><h3 class="text-2xl mb-6">📈 Повышения при повышении уровня</h3><div class="space-y-6">
+                    <div class="content-card p-6 rounded-lg"><h4 class="text-xl mb-2">Повышение характеристик</h4><p>На уровнях <b>2</b>, <b>4</b>, <b>8</b>, <b>12</b>, <b>16</b>, <b>19</b>, персонаж получает <b>2</b> очка, которые может потратить на любые характеристики. Персонажи с модификатором Интеллекта <b>+3</b> и выше при достижении этих уровней дополнительно получают <b>+1</b> к одной из характеристик по выбору. <b>Вместо повышения характеристики</b> можно вложить очко в черту или навык. Навыки требуют обучения у наставника или выполнения особых заданий. Максимум характеристики — <b>20</b>.</p></div>
+                    <div class="content-card p-6 rounded-lg"><h4 class="text-xl mb-2">Увеличение здоровья</h4><p>Персонаж получает дополнительное здоровье — результат броска кубика здоровья (<b>d10</b> — воин, <b>d8</b> — боевой маг и разбойник, <b>d6</b> — маг) + модификатор Выносливости.</p></div>
+                    <div class="content-card p-6 rounded-lg"><h4 class="text-xl mb-2">Новые боевые умения и магия</h4><p>Разбойники, воины и боевые маги получают новые боевые умения. Маги открывают шесть кругов магии на разных этапах развития. Боевые маги и паладины осваивают пять кругов магии на более поздних этапах по сравнению с магами. Воины и разбойники не владеют магией, но получают больше боевых способностей.</p></div>
+                    <div class="content-card p-6 rounded-lg"><h4 class="text-xl mb-2">Увеличение скорости</h4><p>Скорость персонажей увеличивается на <b>2</b> и <b>4</b> уровне (<b>+5</b>фт)</p></div>
+                </div></section>
+            </div>
+
+            <!-- Chapter 3: Combat Guide -->
+            <div id="chapter-combat-guide" class="chapter-content hidden space-y-12">
+                <h2 class="text-4xl border-b-2 pb-3" style="border-color: var(--primary-color);">Пошаговое руководство боя</h2>
+                <section id="initiative" class="scroll-mt-8"><h3 class="text-2xl mb-6">🧠 1. Инициатива: Кто первым достанет меч</h3><div class="content-card p-6 rounded-lg"><p>Каждый участник бросает <b>1d20</b> + Модификатор ловкости + Модификатор Харизмы + навык лидерства.</p></div></section>
+                <section id="movement" class="scroll-mt-8"><h3 class="text-2xl mb-6">👣 2. Перемещение: Шаг в сторону — шанс на жизнь</h3><div class="content-card p-6 rounded-lg"><p>Персонаж может пройти до своей скорости.<br><strong style="font-weight: 700;">Возможно:</strong> Прыгнуть — через овраг (стоит х2), Карабкаться — на уступ (стоит х2).<br>Если враг рядом — смотри, не нарвись на атаку по отходу.</p></div></section>
+                <section id="action" class="scroll-mt-8"><h3 class="text-2xl mb-6">🎲 3. Действие: Бросок атаки и урона</h3><div class="content-card p-6 rounded-lg">
+                    <h4 class="text-xl mb-2">Бросок атаки</h4>
+                    <p>Чтобы нанести удар, брось кубик <b>d20</b> и добавь модификатор характеристики используемого оружия. Если атака магическая — добавь модификатор Интеллекта. Для рукопашного боя – сила.</p>
+                    <h4 class="text-xl mt-4 mb-2">Бросок Урона</h4>
+                    <p>Брось кубик урона (аналогичен урону оружия) и прибавь модификатор характеристики, связанной с <b>оружием или заклинанием</b>. В рукопашном бою стандартный урон составляет <b>1+</b> модификатор Силы, без использования кубика.</p>
+                    <div class="border-t pt-4 mt-4" style="border-color: var(--border-color);">
+                        <ul class="list-disc list-inside pl-2 space-y-1">
+                            <li><b>Урон от рун:</b> Урон руны + Модификатор Интеллекта.</li>
+                            <li><b>Урон от способностей:</b> Урон способности (без Модификаторов).</li>
+                        </ul>
+                        <p class="text-sm italic mt-2" style="color: var(--text-color); opacity: 0.8;">Руны - это что-то вроде меча у воина, а способности есть у всех - это врождённые (развитые) качества подкласса.</p>
+                    </div>
+                    <h4 class="text-xl mt-4 mb-2">Основное действие (выбери одно):</h4>
+                    <ul class="list-disc list-inside pl-2">
+                        <li><b>Атаковать</b> (кулаками, оружием, луком или магией)</li>
+                        <li><b>Применить заклинание</b> (свиток, руну)</li>
+                        <li><b>Рывок</b> — удвоить перемещение</li>
+                        <li><b>Отход</b> — отступить, не получив удара</li>
+                        <li><b>Уклонение</b> — враги атакуют с помехой</li>
+                        <li><b>Помощь</b> — союзник получает преимущество</li>
+                        <li><b>Взаимодействие с объектом</b> — открыть дверь, поднять предмет</li>
+                    </ul>
+                    <div class="border-t pt-4 mt-4" style="border-color: var(--border-color);">
+                        <h4 class="text-xl mb-2">Реакция</h4>
+                        <p class="mb-2">Действие вне хода на триггер. Одна за раунд, восстанавливается в начале хода.</p>
+                        <ul class="list-disc list-inside pl-2 space-y-1">
+                            <li><b>Провоцированная атака:</b> Удар, если враг покидает зону досягаемости (обычно 5 футов). Не срабатывает при Отходе.</li>
+                            <li><b>Способности, магия, черты:</b> Реакция по описанию классовых способностей, заклинаний или черт.</li>
+                            <li><b>По решению Мастера:</b> Реакция на уникальные события, если ГМ разрешает.</li>
+                        </ul>
+                    </div>
+                </div></section>
+                <section id="sneak-attack" class="scroll-mt-8"><h3 class="text-2xl mb-6">☠️ 4. Скрытая Атака (для разбойников)</h3><div class="content-card p-6 rounded-lg space-y-6">
+                    <div>
+                        <h4 class="text-xl mb-3 flex items-center gap-2"><i data-lucide="help-circle"></i>Что такое Скрытая Атака?</h4>
+                        <p>Это не отдельное действие, а дополнительный урон, который вы прибавляете к своей обычной атаке.</p>
+                    </div>
+                    <div class="border-t pt-6" style="border-color: var(--border-color);">
+                        <h4 class="text-xl mb-3 flex items-center gap-2"><i data-lucide="clipboard-check"></i>Чек-лист</h4>
+                        <ul class="space-y-2">
+                            <li><b>Когда?</b> ✅ Один раз за ваш ход.</li>
+                            <li><b>Чем?</b> ✅ Оружием, использующим Ловкость.</li>
+                        </ul>
+                    </div>
+                    <div class="border-t pt-6" style="border-color: var(--border-color);">
+                        <h4 class="text-xl mb-3 flex items-center gap-2"><i data-lucide="list-checks"></i>Условия для Скрытой Атаки</h4>
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <div>
+                                <h5 class="text-lg mb-1">Вариант 1: Преимущество</h5>
+                                <p>Успешно спрятались или враг вас не видит.</p>
+                            </div>
+                            <div>
+                                <h5 class="text-lg mb-1">Вариант 2: Союзник</h5>
+                                <ul class="list-disc list-inside pl-2">
+                                    <li>Цель отвернута и сосредоточена на другой цели.</li>
+                                    <li>У вас нет Помехи.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="border-t pt-6" style="border-color: var(--border-color);">
+                        <h4 class="text-xl mb-3 flex items-center gap-2"><i data-lucide="ghost"></i>Как получить Преимущество (стать невидимым)</h4>
+                        <div class="grid md:grid-cols-2 gap-6">
+                             <div>
+                                <h5 class="text-lg mb-1">Спрятаться (Бонусное):</h5>
+                                <ol class="list-decimal list-inside pl-2 mt-2 space-y-1">
+                                    <li>Киньте кубик <b>d20</b> на Ловкость(+скрытность)</li>
+                                    <li>Найдите укрытие (колонна, куст, тень)</li>
+                                </ol>
+                            </div>
+                            <div>
+                                <h5 class="text-lg mb-1">Другие способы:</h5>
+                                <ul class="list-disc list-inside pl-2">
+                                    <li>🔮 Заклинания/способности (другие игроки или класс).</li>
+                                    <li>🌑 Темнота (враг слеп, вы видите).</li>
+                                    <li>✨ Магические предметы (невидимость).</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div></section>
+                <section id="death" class="scroll-mt-8"><h3 class="text-2xl mb-6">☠️ 5. Смерть: Последний бросок костей</h3><div class="content-card p-6 rounded-lg"><p>«Кровь стекает в землю. Время проверить волю к жизни.»<br>Когда здоровье падает до 0: Бросок смерти: <b>1d20</b>. 11 или больше — вы остаетесь в живых, но без сознания. 10 или меньше — смерть.</p></div></section>
+            </div>
+
+            <!-- Chapter 4: Bestiary -->
+            <div id="chapter-bestiary" class="chapter-content hidden space-y-12">
+                <h2 class="text-4xl border-b-2 pb-3" style="border-color: var(--primary-color);">Повадки и умения обитателей</h2>
+                <section id="monster-hp" class="scroll-mt-8"><h3 class="text-2xl mb-6">❤️ Здоровье</h3><div class="content-card p-6 rounded-lg"><p>Жизненные очки. Когда здоровье падает до 0 — цель умирает.</p></div></section>
+                <section id="monster-defense" class="scroll-mt-8"><h3 class="text-2xl mb-6">🛡 Защита</h3><div class="content-card p-6 rounded-lg"><p>Каждый +1 к защите снижает получаемый урон соответствующего типа на 1. Например: если вы наносите 6 урона (с учётом модификатора), а у цели защита от оружия = 2, цель получает 4 урона.</p></div></section>
+                <section id="monster-speed" class="scroll-mt-8"><h3 class="text-2xl mb-6">👞 Скорость</h3><div class="content-card p-6 rounded-lg"><p>Сколько клеток (5 футов = 1 клетка) монстр может пройти за раунд.</p></div></section>
+                <section id="monster-xp" class="scroll-mt-8"><h3 class="text-2xl mb-6">🌟 Опыт</h3><div class="content-card p-6 rounded-lg"><p>Сколько XP получит группа за победу над этим противником. Важно для роста уровня.</p></div></section>
+                <section id="monster-immunities" class="scroll-mt-8"><h3 class="text-2xl mb-6">🛡 Иммунитеты</h3><div class="content-card p-6 rounded-lg"><p>К чему цель неуязвима. Примеры: К яду — не отравишь, хоть залейся. К страху — не дрогнет, даже перед демоном. К огню — может пройти сквозь пламя.</p></div></section>
+                <section id="monster-stats" class="scroll-mt-8"><h3 class="text-2xl mb-6">📜 Характеристики</h3><div class="content-card p-6 rounded-lg"><p>Шесть базовых параметров, общих для всех существ: Сила — удары, броски, грубая сила. Ловкость — реакция, скорость, уклонение. Выносливость — все связанное со здоровьем. Интеллект — знания, разум. Харизма — воля, харизма, сила личности.</p></div></section>
+                <section id="monster-attacks" class="scroll-mt-8"><h3 class="text-2xl mb-6">⚔️ Атака и приёмы</h3><div class="content-card p-6 rounded-lg"><p><strong style="font-weight: 700;">Атака</strong> — используется бросок указанных кубиков (<b>1d20</b> + кубик оружия). Если попал — наносится указанный урон + модификатор выносливости (например, <b>1d6</b> + 2).<br><strong style="font-weight: 700;">Приём</strong> — особое действие, которое может использоваться не каждый ход. Может давать преимущество, накладывать эффекты (страх, яд, паралич и пр.). Обычно с ограничением (раз в день, или с перезарядкой).</p></div></section>
+                <section id="monster-saves" class="scroll-mt-8"><h3 class="text-2xl mb-6">🎲 Спасброски и Проверка</h3><div class="content-card p-6 rounded-lg"><p><strong style="font-weight: 700;">Спасброски:</strong> Монстр/НПС может кинуть спасбросок, когда на него применяется удар, заклинание, ловушка, яд, болезнь или другой негативный эффект, который требует сопротивления.<br><strong style="font-weight: 700;">Проверка:</strong> Это число, которое игрок должен превзойти или сравнять со своим броском кости (обычно <b>d20</b>) для успешного выполнения действия, например, атаки или проверки характеристики.</p></div></section>
+            </div>
+
+        </main>
+        
+        <aside id="right-sidebar" class="hidden xl:block w-72 flex-shrink-0 p-6 h-screen sticky top-0" style="background-color: var(--sidebar-bg); border-left: 1px solid var(--border-color);">
+            <div class="w-full">
+                <h3 class="text-2xl mb-4">В этой главе</h3>
+                
+                <nav id="sub-nav-chapter-hero-guide" class="sub-nav-menu space-y-2">
+                    <a href="#info" class="sub-nav-link block p-2 pl-4">Общая информация</a>
+                    <a href="#defense" class="sub-nav-link block p-2 pl-4">Защита</a>
+                    <a href="#life" class="sub-nav-link block p-2 pl-4">Строка жизни</a>
+                    <a href="#combat-mechanics-short" class="sub-nav-link block p-2 pl-4">Механика боя</a>
+                    <a href="#weapons-spells" class="sub-nav-link block p-2 pl-4">Оружие и заговоры</a>
+                    <a href="#stats-skills" class="sub-nav-link block p-2 pl-4">Характеристики и навыки</a>
+                    <a href="#saves-conditions" class="sub-nav-link block p-2 pl-4">Спасброски и состояния</a>
+                    <a href="#mastery" class="sub-nav-link block p-2 pl-4">Владение и способности</a>
+                </nav>
+
+                <nav id="sub-nav-chapter-hero-leveling" class="sub-nav-menu hidden space-y-2">
+                    <a href="#xp-gain" class="sub-nav-link block p-2 pl-4">Получение опыта</a>
+                    <a href="#start-stats" class="sub-nav-link block p-2 pl-4">Начальные характеристики</a>
+                    <a href="#level-up" class="sub-nav-link block p-2 pl-4">Повышения</a>
+                </nav>
+
+                <nav id="sub-nav-chapter-combat-guide" class="sub-nav-menu hidden space-y-2">
+                    <a href="#initiative" class="sub-nav-link block p-2 pl-4">1. Инициатива</a>
+                    <a href="#movement" class="sub-nav-link block p-2 pl-4">2. Перемещение</a>
+                    <a href="#action" class="sub-nav-link block p-2 pl-4">3. Действие</a>
+                    <a href="#sneak-attack" class="sub-nav-link block p-2 pl-4">4. Скрытая Атака</a>
+                    <a href="#death" class="sub-nav-link block p-2 pl-4">5. Смерть</a>
+                </nav>
+
+                <nav id="sub-nav-chapter-bestiary" class="sub-nav-menu hidden space-y-2">
+                    <a href="#monster-hp" class="sub-nav-link block p-2 pl-4">Здоровье</a>
+                    <a href="#monster-defense" class="sub-nav-link block p-2 pl-4">Защита</a>
+                    <a href="#monster-speed" class="sub-nav-link block p-2 pl-4">Скорость</a>
+                    <a href="#monster-xp" class="sub-nav-link block p-2 pl-4">Опыт</a>
+                    <a href="#monster-immunities" class="sub-nav-link block p-2 pl-4">Иммунитеты</a>
+                    <a href="#monster-stats" class="sub-nav-link block p-2 pl-4">Характеристики</a>
+                    <a href="#monster-attacks" class="sub-nav-link block p-2 pl-4">Атака и приёмы</a>
+                    <a href="#monster-saves" class="sub-nav-link block p-2 pl-4">Спасброски и Проверка</a>
+                </nav>
+            </div>
+        </aside>
+
+    </div>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+
+            const mainNavLinks = document.querySelectorAll('#nav-menu .nav-link');
+            const chapters = document.querySelectorAll('.chapter-content');
+            const mainContent = document.querySelector('main');
+            const subNavs = document.querySelectorAll('.sub-nav-menu');
+            const searchInput = document.getElementById('searchInput');
+            const noResults = document.getElementById('no-results');
+            const menuButton = document.getElementById('menu-button');
+            const sidebar = document.getElementById('sidebar');
+            
+            menuButton.addEventListener('click', () => sidebar.classList.toggle('open'));
+            document.addEventListener('click', (e) => {
+                if (!sidebar.contains(e.target) && !menuButton.contains(e.target)) {
+                    sidebar.classList.remove('open');
+                }
+            });
+
+            mainNavLinks.forEach((link) => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const targetChapterId = link.dataset.chapter;
+                    
+                    chapters.forEach(chapter => chapter.classList.add('hidden'));
+                    document.getElementById(targetChapterId)?.classList.remove('hidden');
+
+                    subNavs.forEach(nav => nav.classList.add('hidden'));
+                    document.getElementById('sub-nav-' + targetChapterId)?.classList.remove('hidden');
+
+                    mainNavLinks.forEach(navLink => navLink.classList.remove('active'));
+                    link.classList.add('active');
+                    
+                    mainContent.scrollTop = 0;
+                    setTimeout(setupScrollObserver, 50);
+
+                    if (window.innerWidth < 1024) sidebar.classList.remove('open');
+                });
+            });
+            
+            let currentObserver = null;
+            function setupScrollObserver() {
+                if (currentObserver) currentObserver.disconnect();
+                const activeChapter = document.querySelector('.chapter-content:not(.hidden)');
+                if (!activeChapter) return;
+                const activeSubNav = document.querySelector('#right-sidebar .sub-nav-menu:not(.hidden)');
+                if (!activeSubNav) return;
+
+                const subNavLinks = activeSubNav.querySelectorAll('a');
+                const sections = activeChapter.querySelectorAll('section');
+
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        const id = entry.target.getAttribute('id');
+                        const navLink = activeSubNav.querySelector(`a[href="#${id}"]`);
+                        if (entry.isIntersecting) {
+                            subNavLinks.forEach(l => l.classList.remove('active'));
+                            navLink?.classList.add('active');
+                        }
+                    });
+                }, { root: mainContent, rootMargin: "-40% 0px -55% 0px" });
+                
+                sections.forEach(section => observer.observe(section));
+                currentObserver = observer;
+            }
+
+            if (searchInput) {
+                 const allContentCards = document.querySelectorAll('.content-card');
+                const allSections = document.querySelectorAll('section');
+                const allChapters = document.querySelectorAll('.chapter-content');
+
+                searchInput.addEventListener('input', (e) => {
+                    const query = e.target.value.toLowerCase().trim();
+                    let resultsFound = false;
+
+                    document.querySelectorAll('mark').forEach(mark => {
+                        mark.outerHTML = mark.innerHTML;
+                    });
+
+                    if (!query) {
+                        noResults.classList.add('hidden');
+                        const activeLink = document.querySelector('#nav-menu .nav-link.active') || mainNavLinks[0];
+                        activeLink.click();
+                        allContentCards.forEach(card => card.classList.remove('hidden'));
+                        allSections.forEach(section => section.classList.remove('hidden'));
+                        return;
+                    }
+                    
+                    allChapters.forEach(chapter => chapter.classList.remove('hidden'));
+
+                    allContentCards.forEach(card => {
+                        const cardText = card.innerText.toLowerCase();
+                        if (cardText.includes(query)) {
+                            card.classList.remove('hidden');
+                            resultsFound = true;
+                            const contentElements = card.querySelectorAll('p, li, h4, h5, strong, b, i');
+                            contentElements.forEach(el => {
+                                const regex = new RegExp(query.replace(/[-\/\\^$*+?.()|[\]{}]/g, '\\$&'), 'gi');
+                                el.innerHTML = el.innerHTML.replace(regex, (match) => `<mark>${match}</mark>`);
+                            });
+                        } else {
+                            card.classList.add('hidden');
+                        }
+                    });
+
+                    allSections.forEach(section => {
+                        const sectionTitle = section.querySelector('h3');
+                        const titleText = sectionTitle ? sectionTitle.innerText.toLowerCase() : '';
+                        const hasVisibleCards = section.querySelectorAll('.content-card:not(.hidden)').length > 0;
+                        const titleMatches = titleText.includes(query);
+                        
+                        if (titleMatches || hasVisibleCards) {
+                           section.classList.remove('hidden');
+                           resultsFound = true;
+                           if(sectionTitle && titleMatches) {
+                             const regex = new RegExp(query.replace(/[-\/\\^$*+?.()|[\]{}]/g, '\\$&'), 'gi');
+                             sectionTitle.innerHTML = sectionTitle.innerHTML.replace(regex, (match) => `<mark>${match}</mark>`);
+                           }
+                        } else {
+                           section.classList.add('hidden');
+                        }
+                    });
+                    
+                    noResults.classList.toggle('hidden', !resultsFound);
+                });
+            }
+
+            // --- INITIAL PAGE LOAD ---
+            if (mainNavLinks.length > 0) {
+                mainNavLinks[0].click();
+            }
+        });
+    </script>
+</body>
+</html>
+
